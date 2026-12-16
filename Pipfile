@@ -10,6 +10,10 @@ pillow = "==12.2.0"
 psycopg = {version = "==3.3.10", extras = ["binary"]}
 python-dotenv = "==1.2.2"
 django-tinymce = "==5.0.0"
+asgiref = "==3.11.1"
+sqlparse = "==0.5.5"
+tzdata = "==2026.2"
+typing-extensions = "==4.16.0"
 
 [dev-packages]
 
