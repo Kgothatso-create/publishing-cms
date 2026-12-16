@@ -80,21 +80,53 @@ The project uses environment variables for sensitive settings and database conne
 
 ## Environment Configuration
 
-Create a `.env` file in the project root, alongside `manage.py`.
+Inkflow uses environment variables to manage application settings and database credentials. These variables are stored in a `.env` file in the project root, alongside `manage.py`.
 
-Add the following variables and replace the example values with your local configuration:
+### 1. Create the Environment File
 
-```dotenv
-SECRET_KEY=your-django-secret-key
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
+Copy `.env.example` and rename the copy to `.env`.
 
-DB_NAME=inkflow_db
-DB_USER=inkflow_user
-DB_PASSWORD=your-database-password
-DB_HOST=localhost
-DB_PORT=5432
-```
+Update the values to match your local development environment.
+
+### 2. Environment Variables
+
+| Variable | Description |
+|---|---|
+| `SECRET_KEY` | Django's secret key. Keep it private. |
+| `DEBUG` | Enables or disables Django debugging. |
+| `ENVIRONMENT` | Identifies the current environment: `development` or `production`. |
+| `ALLOWED_HOSTS` | Comma-separated list of permitted hostnames. |
+| `DB_NAME` | PostgreSQL database name. |
+| `DB_USER` | PostgreSQL database username. |
+| `DB_PASSWORD` | PostgreSQL database password. |
+| `DB_HOST` | PostgreSQL database host. |
+| `DB_PORT` | PostgreSQL database port. |
+
+### 3. Environment Configuration Rules
+
+**Development**
+- Set `ENVIRONMENT=development`.
+- Set `DEBUG=True` during local development.
+- Configure `ALLOWED_HOSTS` for local access.
+
+**Production**
+
+Production security settings, including secure cookies, HTTPS redirection and HSTS, are enabled automatically when ENVIRONMENT=production.
+
+- Set `ENVIRONMENT=production`.
+- Set `DEBUG=False`.
+- Configure the appropriate production `ALLOWED_HOSTS`.
+- Use a secure, unique `SECRET_KEY`.
+- Provide the correct production database credentials.
+
+The application validates required environment variables when loading its settings. It also prevents Django from running with `DEBUG=True` in production.
+
+### 4. Security
+
+- Never commit your `.env` file to version control.
+- Never expose your Django secret key or database credentials.
+- Use `.env.example` as a configuration template. It must not contain actual credentials or secrets.
+- Production secrets must be supplied securely through the production environment.
 
 ### Environment variable descriptions
 
@@ -249,17 +281,21 @@ Production web-server configuration must serve static and media files appropriat
 
 ## Deployment Considerations
 
-The application is configured to use PostgreSQL and environment-based settings.
+The application supports environment-specific configuration through environment variables.
 
-A production deployment requires environment-specific configuration, including:
+A production deployment requires:
 
+- `ENVIRONMENT=production`.
 - `DEBUG=False`.
 - A production-specific `ALLOWED_HOSTS` value.
-- A secure production `SECRET_KEY`.
-- HTTPS and secure cookie configuration.
+- A secure, unique production `SECRET_KEY`.
 - Production database credentials and connectivity.
-- Static and media file serving.
+- HTTPS with secure session and CSRF cookies.
+- HTTP-to-HTTPS redirection and HSTS.
+- Appropriate static and media file serving.
 - A suitable WSGI or ASGI application server.
+
+The application applies different security settings depending on the configured environment. Production settings must be configured and tested separately from local development.
 
 The production deployment environment must be configured and tested separately from local development.
 

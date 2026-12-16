@@ -23,6 +23,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv()
 
+ENVIRONMENT = os.getenv("ENVIRONMENT", "").strip().lower()
+
+if ENVIRONMENT not in ("development", "production"):
+    raise ValueError(
+        "ENVIRONMENT must be set to either 'development' or 'production'."
+    )
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -30,13 +37,25 @@ if not SECRET_KEY:
     raise ValueError("SECRET_KEY environment variable is not set.")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "False") == "True"
+DEBUG_VALUE = os.getenv("DEBUG", "").strip().lower()
+
+if DEBUG_VALUE not in ("true", "false"):
+    raise ValueError("DEBUG must be set to either 'True' or 'False'.")
+
+# This is a comparison == and turn DEBUG into a bool.
+DEBUG = DEBUG_VALUE == "true"
+
+if ENVIRONMENT == "production" and DEBUG:
+    raise ValueError("DEBUG must be False in production.")
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "").split(",")
     if host.strip()
 ]
+
+if ENVIRONMENT == "production" and not ALLOWED_HOSTS:
+    raise ValueError("ALLOWED_HOSTS must be configured in production.")
 
 
 # Application definition
@@ -100,28 +119,65 @@ TINYMCE_DEFAULT_CONFIG = {
     "block_formats": "Paragraph=p; Heading 1=h1;Heading 2=h2; Heading 3=h3; Heading 4=h4",
 }
 
-
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+# Retrieve database settings from environment variables.
+DB_NAME = os.getenv("DB_NAME")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = os.getenv("DB_PORT")
+
+# Group required settings for validation.
+REQUIRED_DATABASE_SETTINGS = {
+    "DB_NAME": DB_NAME,
+    "DB_USER": DB_USER,
+    "DB_PASSWORD": DB_PASSWORD,
+    "DB_HOST": DB_HOST,
+    "DB_PORT": DB_PORT,
+}
+
+# Identify missing database settings.
+missing_database_settings = [
+    name
+    for name, value in REQUIRED_DATABASE_SETTINGS.items()
+    if not value
+]
+
+# Stop configuration if any required settings are missing.
+if missing_database_settings:
+    raise ValueError(
+        "Missing required database environment variables: "
+        + ", ".join(missing_database_settings)
+    )
+
+# Configure Django's PostgreSQL database connection.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": DB_NAME,
+        "USER": DB_USER,
+        "PASSWORD": DB_PASSWORD,
+        "HOST": DB_HOST,
+        "PORT": DB_PORT,
     }
 }
 
 # ==========================================================
 # SECURITY SETTINGS
 # ==========================================================
-CSRF_COOKIE_SECURE = True  # Only send CSRF cookies over HTTPS.
-SECURE_HSTS_SECONDS = 3600  # Tell browsers to use HTTPS for the next hour.
-SECURE_SSL_REDIRECT = False  # Redirect HTTP requests to HTTPS.
-SESSION_COOKIE_SECURE = True  # Only send session cookies over HTTPS.
+# Apply security settings based on the current environment.
+if ENVIRONMENT == "production":
+    CSRF_COOKIE_SECURE = True  # Only send CSRF cookies over HTTPS.
+    SECURE_HSTS_SECONDS = 3600  # Tell browsers to use HTTPS for the next hour.
+    SECURE_SSL_REDIRECT = False  # Redirect HTTP requests to HTTPS.
+    SESSION_COOKIE_SECURE = True  # Only send session cookies over HTTPS.
+else:
+    CSRF_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = False
+    SECURE_SSL_REDIRECT = False
+    SECURE_HSTS_SECONDS = 0
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
