@@ -4,13 +4,12 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-asgiref = "==3.11.1"
 django = "==6.0.6"
 djangorestframework = "==3.17.1"
 pillow = "==12.2.0"
-sqlparse = "==0.5.5"
-tzdata = "==2026.2"
-python-dotenv = "*"
+psycopg = {version = "==3.3.10", extras = ["binary"]}
+python-dotenv = "==1.2.2"
+django-tinymce = "==5.0.0"
 
 [dev-packages]
 

@@ -26,4 +26,8 @@ ENV/
 .DS_Store
 Thumbs.db
 
+# Database backups and exports
+*.sqlite3.backup
+sqlite_data.json
+
 # Migrations cache (optional - usually you KEEP migrations, so DO NOT ignore migrations folder)

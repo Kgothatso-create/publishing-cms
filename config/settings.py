@@ -115,6 +115,13 @@ DATABASES = {
     }
 }
 
+# ==========================================================
+# SECURITY SETTINGS
+# ==========================================================
+CSRF_COOKIE_SECURE = True  # Only send CSRF cookies over HTTPS.
+SECURE_HSTS_SECONDS = 3600  # Tell browsers to use HTTPS for the next hour.
+SECURE_SSL_REDIRECT = False  # Redirect HTTP requests to HTTPS.
+SESSION_COOKIE_SECURE = True  # Only send session cookies over HTTPS.
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
