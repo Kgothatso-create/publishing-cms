@@ -97,7 +97,7 @@ TINYMCE_DEFAULT_CONFIG = {
         "bullist numlist | "
         "link charmap | removeformat"
     ),
-    "block_formats": "Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4",
+    "block_formats": "Paragraph=p; Heading 1=h1;Heading 2=h2; Heading 3=h3; Heading 4=h4",
 }
 
 
@@ -106,8 +106,12 @@ TINYMCE_DEFAULT_CONFIG = {
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
     }
 }
 
