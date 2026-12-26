@@ -53,10 +53,13 @@
                         <i class="fas fa-user-circle me-1"></i>My Profile
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link text-danger" href="{% url 'logout' %}">
-                        <i class="fas fa-sign-out-alt me-1"></i>Logout
-                    </a>
+                <li>
+                    <form method="POST" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-dark border-0 bg-transparent">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
       {% else %}

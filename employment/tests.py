@@ -68,7 +68,7 @@ class EmployeeCreateTests(TestCase):
         self.assertEqual(user.first_name, "Test")
         self.assertEqual(user.last_name, "Employee")
 
-        self.assertTrue(user.check_password("ChangeMe123!"))
+        self.assertFalse(user.check_password("ChangeMe123!"))
         self.assertNotEqual(user.password, "ChangeMe123!")
 
         self.assertEqual(employment.role, self.role)
@@ -366,7 +366,6 @@ class EmployeeEditTests(TestCase):
         self.assertEqual(self.profile.first_name, "Original")
 
 
-
 class EmployeeViewAccessTests(TestCase):
 
     def setUp(self):
@@ -436,20 +435,11 @@ class EmployeeViewAccessTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(url, response.url)
 
-    def test_employee_create_page_is_currently_public(self):
-        url = reverse("employee-create")
-
-        response = self.client.get(url)
-
-        self.assertEqual(response.status_code, 200)
-
-    def test_unauthenticated_user_can_currently_create_employee(self):
-        url = reverse("employee-create")
-
-        data = {
-            "first_name": "Public",
-            "last_name": "Submission",
-            "email": "public@example.com",
+    def employee_creation_data(self):
+        return {
+            "first_name": "Test",
+            "last_name": "Employee",
+            "email": "newemployee@example.com",
             "date_of_birth": "1995-05-10",
             "role": str(self.role.pk),
             "job": "",
@@ -472,16 +462,78 @@ class EmployeeViewAccessTests(TestCase):
             "emergency_contact_phone": "0987654321",
         }
 
-        response = self.client.post(url, data)
+    def test_employee_create_requires_authentication(self):
+        url = reverse("employee-create")
+
+        response = self.client.get(url)
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(
-            User.objects.filter(
-                username="public@example.com"
-            ).exists()
+        self.assertIn(url, response.url)
+
+    def test_unauthenticated_user_cannot_create_employee(self):
+        url = reverse("employee-create")
+
+        response = self.client.post(url, self.employee_creation_data())
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(
+            User.objects.filter(username="newemployee@example.com").exists()
         )
+
+    def test_non_staff_user_cannot_access_employee_creation(self):
+        self.client.force_login(self.user)
+
+        url = reverse("employee-create")
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_non_staff_user_cannot_create_employee(self):
+        self.client.force_login(self.user)
+
+        url = reverse("employee-create")
+        response = self.client.post(url, self.employee_creation_data())
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(
+            User.objects.filter(username="newemployee@example.com").exists()
+        )
+
+    def test_staff_user_can_access_employee_creation(self):
+        staff_user = User.objects.create_user(
+            username="staff@example.com",
+            email="staff@example.com",
+            password="StaffTestPassword123!",
+            is_staff=True,
+        )
+
+        self.client.force_login(staff_user)
+
+        url = reverse("employee-create")
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_staff_user_can_create_employee_without_default_password(self):
+        staff_user = User.objects.create_user(
+            username="staff@example.com",
+            email="staff@example.com",
+            password="StaffTestPassword123!",
+            is_staff=True,
+        )
+
+        self.client.force_login(staff_user)
+
+        url = reverse("employee-create")
+        response = self.client.post(url, self.employee_creation_data())
+
+        employee_user = User.objects.get(
+            username="newemployee@example.com"
+        )
+
         self.assertTrue(
             Employment.objects.filter(
-                employee_email="public@example.com"
+                employee_email="newemployee@example.com"
             ).exists()
         )
+        self.assertFalse(employee_user.has_usable_password())

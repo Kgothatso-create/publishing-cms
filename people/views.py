@@ -78,6 +78,7 @@ def login_view(request):
     return render(request, "people/login.html", {"form": form})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect("home")
@@ -136,23 +137,17 @@ def profile_view(request):
     )
 
 
-@require_POST
 def explorer_login(request):
-    User = get_user_model()
-
     if request.user.is_authenticated:
         messages.info(request, "You are already logged in.")
         return redirect("home")
 
-    try:
-        explorer = User.objects.get(username="Explorer")
-    except User.DoesNotExist:
-        messages.error(request, "Explorer access is currently unavailable.")
-        return redirect("home")
+    messages.info(
+        request,
+        "Explorer access is no longer available without authentication. Please log in with your account."
+    )
 
-    login(request, explorer, backend="django.contrib.auth.backends.ModelBackend")
-
-    return redirect("home")
+    return redirect("login")
 
 
 def forgot_username(request):

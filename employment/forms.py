@@ -92,7 +92,6 @@ class RoleCreateForm(forms.ModelForm):
         return role
 
 
-
 class EmployeeCreateForm(forms.Form):
 
     # -------------------------
@@ -334,16 +333,16 @@ class EmployeeCreateForm(forms.Form):
 
         data = self.cleaned_data
 
-        DEFAULT_EMPLOYEE_PASSWORD = "ChangeMe123!"
-
         # Create Django User
         user = User.objects.create_user(
             username=data["email"],
             email=data["email"],
             first_name=data["first_name"],
-            last_name=data["last_name"],
-            password=DEFAULT_EMPLOYEE_PASSWORD,
+            last_name=data["last_name"]
         )
+
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
 
         # Create Employment
         employment = Employment.objects.create(

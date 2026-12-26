@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render, redirect
@@ -105,7 +106,10 @@ def employee_list(request):
     )
 
 
+@login_required
 def employee_create(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
 
     if request.method == "POST":
         form = EmployeeCreateForm(request.POST)

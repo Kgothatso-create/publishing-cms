@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
+from django.contrib.auth.password_validation import validate_password
 
 from people.models import NewsletterSubscriber, User
 
@@ -67,13 +68,28 @@ class UserRegisterForm(OnboardingBaseForm):
         model = User
         fields = ["first_name", "last_name", "username", "email"]
 
+    def clean_password1(self):
+        password = self.cleaned_data.get("password1")
+
+        if password:
+            candidate_user = User(
+                first_name=self.cleaned_data.get("first_name", ""),
+                last_name=self.cleaned_data.get("last_name", ""),
+                username=self.cleaned_data.get("username", ""),
+                email=self.cleaned_data.get("email", ""),
+            )
+
+            validate_password(password, user=candidate_user)
+
+        return password
+
     def clean(self):
         cleaned_data = super().clean()
         p1 = cleaned_data.get("password1")
         p2 = cleaned_data.get("password2")
 
         if p1 and p2 and p1 != p2:
-            raise forms.ValidationError("Passwords do not match")
+            self.add_error("password2", "Passwords do not match")
 
         return cleaned_data
 
